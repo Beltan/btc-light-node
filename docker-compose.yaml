@@ -10,6 +10,7 @@ services:
     # Yields the CPU to other containers on a busy host.
     cpu_shares: 256
     mem_limit: ${MEM_LIMIT:-0}
+    cpus: ${CPUS:-0}
     command:
       - -chain=${CHAIN:-main}
       - -prune=${PRUNE_MB:-20000}
