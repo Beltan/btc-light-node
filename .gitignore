@@ -1,0 +1,4 @@
+.env
+rpcauth.conf
+snapshot/
+test/tmp/

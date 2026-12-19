@@ -1,0 +1,42 @@
+diff --git a/src/net_processing.cpp b/src/net_processing.cpp
+index 76f352f..dd15394 100644
+--- a/src/net_processing.cpp
++++ b/src/net_processing.cpp
+@@ -6520,7 +6520,8 @@ bool PeerManagerImpl::SendMessages(CNode& node)
+             // before downloading historical blocks.
+             FindNextBlocksToDownload(peer, get_inflight_budget(), vToDownload, staller);
+             auto historical_blocks{m_chainman.GetHistoricalBlockRange()};
+-            if (historical_blocks && !IsLimitedPeer(peer)) {
++            // btc-light-node: trust the snapshot, never download the blocks below it.
++            if (false && historical_blocks && !IsLimitedPeer(peer)) {
+                 // If the first needed historical block is not an ancestor of the last,
+                 // we need to start requesting blocks from their last common ancestor.
+                 const CBlockIndex* from_tip = LastCommonAncestor(historical_blocks->first, historical_blocks->second);
+diff --git a/src/node/blockstorage.cpp b/src/node/blockstorage.cpp
+index 8771c35..b9756a4 100644
+--- a/src/node/blockstorage.cpp
++++ b/src/node/blockstorage.cpp
+@@ -343,7 +343,8 @@ void BlockManager::FindFilesToPrune(
+     // and validate the snapshot, the target is divided by two so half of the
+     // block storage will be reserved for the historical chainstate, and the
+     // other half will be reserved for the most-work chainstate.
+-    const int num_chainstates{chainman.HistoricalChainstate() ? 2 : 1};
++    // btc-light-node: nothing is stored for the historical chainstate.
++    const int num_chainstates{1};
+     const auto target = std::max(
+         MIN_DISK_SPACE_FOR_BLOCK_FILES, GetPruneTarget() / num_chainstates);
+     const uint64_t target_sync_height = chainman.m_best_header->nHeight;
+diff --git a/src/validation.cpp b/src/validation.cpp
+index c85a3af..c1baa04 100644
+--- a/src/validation.cpp
++++ b/src/validation.cpp
+@@ -6118,7 +6118,8 @@ void ChainstateManager::MaybeRebalanceCaches()
+         // If both chainstates exist, determine who needs more cache based on IBD status.
+         //
+         // Note: shrink caches first so that we don't inadvertently overwhelm available memory.
+-        if (IsInitialBlockDownload()) {
++        // btc-light-node: the historical chainstate stays at genesis, so the cache always goes to the current one.
++        if (true) {
+             historical_cs->ResizeCoinsCaches(
+                 m_total_coinstip_cache * 0.05, m_total_coinsdb_cache * 0.05);
+             current_cs.ResizeCoinsCaches(

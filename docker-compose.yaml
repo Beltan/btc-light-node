@@ -1,0 +1,39 @@
+name: btc-light-node
+
+services:
+  node:
+    build: .
+    image: btc-light-node:32.1
+    restart: unless-stopped
+    # bitcoind writes its cache to disk on shutdown; killing it early means a long replay at the next start.
+    stop_grace_period: 10m
+    # Yields the CPU to other containers on a busy host.
+    cpu_shares: 256
+    mem_limit: ${MEM_LIMIT:-0}
+    command:
+      - -chain=${CHAIN:-main}
+      - -prune=${PRUNE_MB:-20000}
+      - -dbcache=${DBCACHE_MB:-1000}
+      - -rpcbind=0.0.0.0
+      - -rpcport=8332
+    ports:
+      - "${RPC_BIND:-172.17.0.1}:${RPC_PORT:-8332}:8332"
+    volumes:
+      - data:/opt/bitcoin/.bitcoin/db
+      - ${BITCOIN_CONF:-./bitcoin.conf}:/opt/bitcoin/.bitcoin/bitcoin.conf:ro
+      - ./rpcauth.conf:/run/rpcauth.conf:ro
+      - ./snapshot:/snapshot:ro
+    healthcheck:
+      test: ["CMD", "/opt/bitcoin/bin/bitcoin-cli", "-datadir=/opt/bitcoin/.bitcoin/db", "-chain=${CHAIN:-main}", "-rpcport=8332", "-rpcclienttimeout=20", "getblockcount"]
+      interval: 60s
+      timeout: 30s
+      retries: 5
+      start_period: 10m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  data:
