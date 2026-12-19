@@ -21,7 +21,7 @@ Flare's image can't do this as shipped: its entrypoint has `-txindex=1`, and bit
 
 ```bash
 scripts/setup.sh            # creates .env and the RPC login
-docker compose up -d --build
+docker compose up -d --build   # compiles Bitcoin Core, ~10-40 minutes; or copy the image from another machine
 scripts/load-snapshot.sh    # optional, see below
 scripts/check.sh            # says READY when the indexer can use the node
 ```
@@ -52,6 +52,7 @@ In `.env` (see `.env.example`): chain, `PRUNE_MB`, `DBCACHE_MB`, and where the R
 
 - **`PRUNE_MB`** decides how long the indexer can be down and still catch up. 20,000 keeps roughly 10,000 blocks, about
   two months. A new indexer database starts 22.5 days back (~3,240 blocks). bitcoind's minimum (550) keeps two days.
+- **`MEM_LIMIT`**: set one on a shared host.
 - **`RPC_BIND`** defaults to `172.17.0.1`, reachable from containers on the same machine only. Don't publish it on a
   public address.
 - Changing the password: empty `RPC_PASSWORD`, run `setup.sh`, then `docker compose up -d --force-recreate`.
@@ -64,7 +65,8 @@ requires the two databases to be identical row by row.
 
 ## Updating Bitcoin Core
 
-Change the version and the hash in `Dockerfile` and the image tag in `docker-compose.yaml`. Take the hash from the
-release's `SHA256SUMS`, after checking its signatures against
-[guix.sigs](https://github.com/bitcoin-core/guix.sigs). Then run `test/compat.sh`. Don't go below v30.3: earlier
-v30 releases keep rewriting the UTXO database on disk.
+Change the commit hash in `Dockerfile` and the image tag in `docker-compose.yaml`. Take the hash from the release tag,
+after `git verify-tag` against the keys in [guix.sigs](https://github.com/bitcoin-core/guix.sigs). If
+`trust-snapshot.patch` no longer applies, redo its three lines: no download of historical blocks, the cache for the
+current chainstate, and the full prune budget for it. Then run `test/compat.sh`. Don't go below v30.3: earlier v30
+releases keep rewriting the UTXO database on disk.

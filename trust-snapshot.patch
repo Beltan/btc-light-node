@@ -35,7 +35,7 @@ index c85a3af..c1baa04 100644
          //
          // Note: shrink caches first so that we don't inadvertently overwhelm available memory.
 -        if (IsInitialBlockDownload()) {
-+        // btc-light-node: the historical chainstate stays at genesis, so the cache always goes to the current one.
++        // btc-light-node: the historical chainstate never advances, so the cache always goes to the current one.
 +        if (true) {
              historical_cs->ResizeCoinsCaches(
                  m_total_coinstip_cache * 0.05, m_total_coinsdb_cache * 0.05);
