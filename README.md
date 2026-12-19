@@ -14,8 +14,9 @@ The indexer calls only `getblockcount`, `getblockhash` and `getblock <hash> 3`. 
 amount of the output being spent, which can be years old. Bitcoin Core keeps those next to each block (the "undo data"),
 so a recent block can be answered in full after the old blocks are deleted.
 
-Flare's image can't do this as shipped: its entrypoint has `-txindex=1`, and bitcoind refuses to start with both that and
-`-prune`. This repo uses its own image, with the same base and paths.
+Flare's image starts with `-txindex=1`, which bitcoind refuses to combine with `-prune`. A compose `command:` of
+`-txindex=0 -prune=20000` overrides that, so pruning alone works with Flare's image too. This repo builds its own, with the
+same base and paths, for the newer Bitcoin Core and for `trust-snapshot.patch`.
 
 ## Start
 
