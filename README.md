@@ -52,7 +52,7 @@ In `.env` (see `.env.example`): chain, `PRUNE_MB`, `DBCACHE_MB`, and where the R
 
 - **`PRUNE_MB`** decides how long the indexer can be down and still catch up. 20,000 keeps roughly 10,000 blocks, about
   two months. A new indexer database starts 22.5 days back (~3,240 blocks). bitcoind's minimum (550) keeps two days.
-- **`MEM_LIMIT`, `CPUS`**: set both on a shared host.
+- **`MEM_LIMIT`, `CPUS`, `PAR`**: set all three on a shared host (`PAR=1`).
 - **`RPC_BIND`** defaults to `172.17.0.1`, reachable from containers on the same machine only. Don't publish it on a
   public address.
 - Changing the password: empty `RPC_PASSWORD`, run `setup.sh`, then `docker compose up -d --force-recreate`.

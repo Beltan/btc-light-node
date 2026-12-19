@@ -15,6 +15,7 @@ services:
       - -chain=${CHAIN:-main}
       - -prune=${PRUNE_MB:-20000}
       - -dbcache=${DBCACHE_MB:-1000}
+      - -par=${PAR:-0}
       - -rpcbind=0.0.0.0
       - -rpcport=8332
     ports:
